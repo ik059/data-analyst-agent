@@ -3,6 +3,7 @@ from sqlglot.errors import SqlglotError
 from db import run_query
 from llm import generate_sql, explain_answer
 from guard import check_sql
+from log import log_attempt
 
 MAX_TRIES = 3
 
@@ -19,20 +20,12 @@ def ask(question):
         try:
             safe_sql = check_sql(sql)
             columns, rows = run_query(safe_sql)
+            log_attempt(question,attempt,safe_sql)
             return safe_sql, columns, rows
         except (ValueError, SqlglotError, psycopg.Error) as error:
+            log_attempt(question,attempt,safe_sql,error)
             print(f"Trt {attempt} failed: {error}")
             feedback = f"\n\nYou last SQL: \n{sql}\n\nThe error: \n{error}\n\nFix the SQL"
             # return feedback
     raise RuntimeError("I couldn't answer the question")
   
-
-# if __name__ == "__main__":
-#     question = "Which product made the most revenue and name of the product?"
-#     try:
-#         sql, columns, rows = ask(question)
-#         result = explain_answer(question, columns, rows)
-#         print("A:",result)
-#         print("SQL: ", sql)
-#     except RuntimeError as error:
-#         print(error)
