@@ -1,5 +1,10 @@
 services:
   db:
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 30s
+      retries: 10
     image: postgres:17
     env_file: .env
     ports:
@@ -7,5 +12,27 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./data:/data:ro
+  api:
+    build:
+      dockerfile: backend/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD}
+      OLLAMA_HOST: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
 volumes:
   db_data:

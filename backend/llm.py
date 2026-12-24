@@ -46,20 +46,19 @@ Columns: ['city', 'sellers']
 Rows: [('Berlin', 120)]
 Answer: Berlin has the most sellers, with 120."""
 
-
 def explain_answer(question, columns, rows):
-    result = f"Question: {question} \n Columns: {columns} \Rows: {rows[:20]}"
-    respose = chat(
+    clean_rows = [[str(value) for value in row] for row in rows[:20]]
+    result = f"Question: {question}\nColumns: {columns}\nRows: {clean_rows}"
+    response = chat(
         model=MODEL,
         messages=[
-            {"role":"system", "content":ANSWER_RULES},
-            {"role":"user","content":result}
+            {"role": "system", "content": ANSWER_RULES},
+            {"role": "user", "content": result},
         ],
         think=False,
-        options={"temperature":0}
+        options={"temperature": 0},
     )
-    return respose.message.content
-
+    return response.message.content
 def generate_sql(question):
     response = chat(
         model=MODEL,

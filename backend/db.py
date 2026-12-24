@@ -7,8 +7,8 @@ load_dotenv()
 
 def run_query(sql):
     with psycopg.connect(
-        host="127.0.0.1",
-        port=5433,
+        host=os.environ.get("DB_HOST", "127.0.0.1"),
+        port=os.environ.get("DB_PORT", "5433"),
         dbname="shop",
         user="ai_reader",
         password=os.environ["AI_DB_PASSWORD"]

@@ -16,7 +16,7 @@ def clean_sql(text):
 def ask(question):
     feedback = ""
     for attempt in range(1, MAX_TRIES + 1):
-        sql = clean_sql(generate_sql(question))
+        sql = clean_sql(generate_sql(question + feedback))
         try:
             safe_sql = check_sql(sql)
             columns, rows = run_query(safe_sql)
