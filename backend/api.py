@@ -12,6 +12,7 @@ class Question(BaseModel):
 @app.post("/ask")
 def ask_question(body:Question):
     try:
+        print(body)
         sql, columns, rows = ask(body.question)
     except RuntimeError as error:
         raise HTTPException(status_code=400, detail=str((error)))
