@@ -28,6 +28,3 @@ def get_schema():
         lines.append(f"{table}: {rule}")
 
     return "\n".join(lines)
-
-if __name__ == "__main__":
-    print(get_schema())
